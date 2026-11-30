@@ -586,3 +586,17 @@ picture > source { display: none; }  /* keep <source> out of grid layouts */
   .hero-addr { font-size: .85rem; gap: 6px; }
   .hero-addr svg { width: 16px; height: 16px; }
 }
+
+/* Phones: text block ≤ about 1/3 of the screen; photo framed on shelves & freezers, not the ceiling */
+@media (max-width: 640px) {
+  .hero-eyebrow { display: none; }              /* headline already says what they sell */
+  .banner img { height: min(60vh, 500px); min-height: 400px; object-position: 30% 88%; }
+  .banner::after {
+    background: linear-gradient(180deg, rgba(7,30,55,0) 45%, rgba(7,30,55,.75) 68%, rgba(7,30,55,.95) 100%);
+  }
+  .banner-text { padding: 0 22px 22px; gap: 8px; }
+  .banner-text h1 { font-size: 1.7rem; line-height: 1.12; }
+  .hero-addr { font-size: .82rem; }
+  .banner-text .hero-cta { margin-top: 8px; }
+  .banner-text .hero-cta .btn { min-height: 48px; }
+}
