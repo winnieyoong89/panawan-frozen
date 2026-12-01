@@ -23,6 +23,50 @@ OUT = SRC.parent / "website"
 SITE = "https://panawanfrozen.com"
 WA = "60163190181"
 MAPS = "https://maps.app.goo.gl/8m6KXHT8XwysZDTY9"
+
+# Google Tag Manager container (GA4 is configured INSIDE this container, never as a separate gtag.js).
+# Empty = no tracking code is output and the privacy pages say the site uses no analytics.
+GTM_ID = "GTM-MLTWR4RK"
+
+def gtm_head():
+    if not GTM_ID:
+        return ""
+    return ("  <!-- Google Tag Manager -->\n"
+            "  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\n"
+            "  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\n"
+            "  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n"
+            "  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n"
+            f"  }})(window,document,'script','dataLayer','{GTM_ID}');</script>\n"
+            "  <!-- End Google Tag Manager -->\n")
+
+def gtm_body():
+    if not GTM_ID:
+        return ""
+    return ("  <!-- Google Tag Manager (noscript) -->\n"
+            f'  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" '
+            'height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n'
+            "  <!-- End Google Tag Manager (noscript) -->\n\n")
+
+# Privacy-policy wording that depends on whether analytics is installed.
+ANALYTICS = {
+    "ms": {"clause": ", dan tidak menggunakan alat analitik",
+           "para": ('<p>Kami menggunakan Google Analytics melalui Google Tag Manager untuk memahami cara pelawat menggunakan laman web ini, '
+                    'seperti halaman yang dilihat, jenis peranti dan anggaran lokasi. Ini menggunakan kuki. Maklumat ini tidak mengenal pasti anda '
+                    'dan membantu kami menambah baik laman ini. Anda boleh menyekat kuki melalui tetapan pelayar atau memasang '
+                    '<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">alat tambah Google Analytics Opt-out<span class="sr-only"> (tab baru)</span></a>. '
+                    'Lihat <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">dasar privasi Google<span class="sr-only"> (tab baru)</span></a>.</p>')},
+    "en": {"clause": ", and uses no analytics tools",
+           "para": ('<p>We use Google Analytics, through Google Tag Manager, to understand how visitors use this website, such as which pages are viewed, '
+                    'the type of device and approximate location. This uses cookies. The information does not identify you and helps us improve the site. '
+                    'You can block cookies in your browser settings or install the '
+                    '<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out browser add-on<span class="sr-only"> (new tab)</span></a>. '
+                    'See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy<span class="sr-only"> (new tab)</span></a>.</p>')},
+}
+
+def analytics_text(content, lang):
+    a = ANALYTICS[lang]
+    return (content.replace("{{analytics_clause}}", "" if GTM_ID else a["clause"])
+                   .replace("{{analytics_para}}", ("        " + a["para"] + "\n") if GTM_ID else ""))
 ICONS = (SRC / "icons.svg").read_text().rstrip()
 DRAFT = ('  <!-- DRAF / DRAFT PREVIEW: keep search engines out. REMOVE this line when launching on panawanfrozen.com -->\n'
          '  <meta name="robots" content="noindex, nofollow">\n')
@@ -194,7 +238,7 @@ def head(lang, p, canonical, alternates, jsonld):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{p['doc_title']}</title>
+{gtm_head()}  <title>{p['doc_title']}</title>
 {desc}{robots}  <meta name="theme-color" content="#12305f">
 {links}
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -284,7 +328,7 @@ def crumb_ld(lang, title, path):
         {"@type": "ListItem", "position": 2, "name": title, "item": SITE + path}]}
 
 # ------------------------------------------------------------------ the pages
-UPDATED = {"ms": "30 November 2026", "en": "30 November 2026"}
+UPDATED = {"ms": "1 Disember 2026", "en": "1 December 2026"}
 PAGES = [
     # key, lang, path, alternate path, <title>, description, h1 (inner pages), lead, show updated?
     dict(key="home", lang="ms", path="/", alt="/en/",
@@ -343,7 +387,7 @@ def build(p):
     lang, key, path = p["lang"], p["key"], p["path"]
     t = T[lang]
     content_file = SRC / "pages" / (f"{key}.{lang}.html" if key != "404" else "404.html")
-    content = content_file.read_text().rstrip() + "\n"
+    content = analytics_text(content_file.read_text().rstrip() + "\n", lang)
 
     if key == "home":
         main = content.replace("{{faq}}", faq_section(lang))
@@ -360,7 +404,7 @@ def build(p):
             alts = {"ms": path if lang == "ms" else p["alt"], "en": path if lang == "en" else p["alt"]}
 
     doc = (head(lang, p, canonical, alts, jsonld)
-           + "<body>\n\n" + "  " + ICONS.replace("\n", "\n  ") + "\n\n"
+           + "<body>\n\n" + gtm_body() + "  " + ICONS.replace("\n", "\n  ") + "\n\n"
            + f'  <a class="skip-link" href="#{t["main"]}">{t["skip"]}</a>\n\n'
            + header(lang, path, p["alt"])
            + f'\n  <main id="{t["main"]}">\n\n{main}\n  </main>\n\n'
