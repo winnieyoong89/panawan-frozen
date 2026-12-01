@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Temporary Panawan Frozen icon (replace with real logo) -->
-  <rect width="64" height="64" rx="14" fill="#0b4f8a"/>
-  <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12) scale(1.6667)">
-    <path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3.5 12 6l3-2.5M9 20.5 12 18l3 2.5"/>
-  </g>
-</svg>

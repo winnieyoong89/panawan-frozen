@@ -1,2 +1,11 @@
+# Whitelist: this repo is public. Track ONLY the site source and build output.
+# Everything else in this folder (licence scans, quotation, original photos, brand/,
+# hostinger-upload/) is ignored by default, so it can never be pushed by accident.
+/*
+!/.gitignore
+!/src/
+!/website/
+
 .DS_Store
 .claude/
+__pycache__/
